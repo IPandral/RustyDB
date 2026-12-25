@@ -3,8 +3,14 @@ name: Rust
 on:
   push:
     branches: [ "main" ]
+    paths-ignore:
+      - "website/**"
+      - ".github/workflows/pages.yml"
   pull_request:
     branches: [ "main" ]
+    paths-ignore:
+      - "website/**"
+      - ".github/workflows/pages.yml"
 
 env:
   CARGO_TERM_COLOR: always

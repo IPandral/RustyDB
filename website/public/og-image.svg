@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <radialGradient id="glow" cx="85%" cy="10%" r="70%">
+      <stop offset="0" stop-color="#E85D2A" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#E85D2A" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#323846" stroke-opacity=".35" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#0A0B0E"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- Emblem -->
+  <g transform="translate(80 80) scale(1.8)">
+    <polygon points="32,5 54,18 54,46 32,59 10,46 10,18" fill="#171A21" stroke="#323846" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M32 5 L54 18 M10 18 L32 5" stroke="#F1F5F9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <ellipse cx="32" cy="24" rx="12" ry="5" fill="#E85D2A"/>
+    <path d="M20 24 V40 A12 5 0 0 0 44 40 V24 A12 5 0 0 1 20 24 Z" fill="#E85D2A" opacity=".55"/>
+    <path d="M20 32 A12 5 0 0 0 44 32" stroke="#0A0B0E" stroke-width="2.5" fill="none"/>
+    <ellipse cx="32" cy="24" rx="12" ry="5" fill="none" stroke="#F1F5F9" stroke-width="1.5"/>
+  </g>
+
+  <text x="220" y="150" font-size="84" font-weight="800" fill="#F1F5F9">Rusty<tspan fill="#E85D2A">DB</tspan></text>
+
+  <!-- Badge -->
+  <rect x="220" y="180" width="400" height="38" rx="19" fill="#171A21" stroke="#E85D2A" stroke-width="1.5"/>
+  <text x="420" y="205" font-size="18" font-weight="600" fill="#F1F5F9" text-anchor="middle">v1.0.0 · Apache-2.0 · Rust 2024</text>
+
+  <!-- Tagline -->
+  <text x="80" y="330" font-size="40" font-weight="700" fill="#F1F5F9">Memory-first database.</text>
+  <text x="80" y="382" font-size="30" fill="#94A3B8">Dual-mode KV + SQL. Native MySQL wire protocol.</text>
+
+  <!-- Pills -->
+  <g font-size="22" font-weight="600" fill="#F1F5F9" text-anchor="middle">
+    <rect x="80" y="440" width="250" height="52" rx="26" fill="#171A21" stroke="#E85D2A" stroke-width="2"/>
+    <text x="205" y="473">51.6 ns KV GET</text>
+    <rect x="350" y="440" width="320" height="52" rx="26" fill="#171A21" stroke="#323846" stroke-width="2"/>
+    <text x="510" y="473">MySQL Wire v10 (TLS)</text>
+    <rect x="690" y="440" width="350" height="52" rx="26" fill="#171A21" stroke="#323846" stroke-width="2"/>
+    <text x="865" y="473">10.0× B-Tree Index Scan</text>
+    <rect x="80" y="508" width="320" height="52" rx="26" fill="#171A21" stroke="#E85D2A" stroke-width="2"/>
+    <text x="240" y="541">Crash-Safe WAL + PITR</text>
+  </g>
+
+  <text x="1120" y="595" font-size="22" fill="#94A3B8" text-anchor="end">github.com/IPandral/RustyDB</text>
+</svg>
