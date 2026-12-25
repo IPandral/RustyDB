@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
+  Download,
   ExternalLink,
   Globe,
   Lock,
@@ -20,6 +21,7 @@ import {
   type EnvVarItem,
   type RestEndpoint,
 } from '../data/rustydb';
+import { useLatestRelease } from '../context/ReleaseContext';
 
 type DocsTab = 'sql' | 'rest' | 'env' | 'roadmap';
 type EnvCategoryFilter = 'All' | EnvVarItem['category'];
@@ -34,6 +36,7 @@ const METHOD_STYLES: Record<RestEndpoint['method'], string> = {
 const ENV_CATEGORIES: EnvCategoryFilter[] = ['All', 'Network', 'Security', 'Storage', 'Tuning'];
 
 export function DocsSection() {
+  const release = useLatestRelease();
   const [activeTab, setActiveTab] = useState<DocsTab>('sql');
   const [restSearch, setRestSearch] = useState('');
   const [envCategory, setEnvCategory] = useState<EnvCategoryFilter>('All');
@@ -67,7 +70,7 @@ export function DocsSection() {
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#94A3B8]">
               Concise reference for SQL dialect coverage, all 14 HTTP REST endpoints, runtime configuration knobs, and
-              the shipped <span className="font-mono text-[#E2E8F0]">{PROJECT_LINKS.releaseVersion}</span> roadmap.
+              the shipped <span className="font-mono text-[#E2E8F0]">{release.version}</span> roadmap.
             </p>
           </div>
 
@@ -92,7 +95,7 @@ export function DocsSection() {
             { id: 'sql' as const, label: 'SQL Reference', icon: BookOpen },
             { id: 'rest' as const, label: `REST API (${REST_ENDPOINTS.length})`, icon: Globe },
             { id: 'env' as const, label: `Config & Env Vars (${ENV_VARS.length})`, icon: Sliders },
-            { id: 'roadmap' as const, label: 'Roadmap & v1.0.0', icon: Map },
+            { id: 'roadmap' as const, label: `Roadmap & ${release.version}`, icon: Map },
           ].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -280,18 +283,18 @@ export function DocsSection() {
           </div>
         )}
 
-        {/* TAB 4: Roadmap & v1.0.0 */}
+        {/* TAB 4: Roadmap & Latest Release */}
         {activeTab === 'roadmap' && (
           <div className="mt-8 space-y-6">
-            {/* v1.0.0 Release Highlights Banner */}
+            {/* Latest Release Banner */}
             <div className="rounded-xl border border-[#E85D2A]/35 bg-gradient-to-r from-[#1A1210] via-[#111318] to-[#111318] p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <span className="inline-flex items-center gap-2 rounded-full border border-[#E85D2A]/40 bg-[#E85D2A]/15 px-2.5 py-0.5 font-mono text-[11px] text-[#FF7340]">
-                    Latest Release · {PROJECT_LINKS.releaseVersion} · {PROJECT_LINKS.releaseDate}
+                    Latest Release · {release.version} · {release.publishedDate}
                   </span>
                   <h3 className="mt-2 font-display text-xl font-bold text-[#F8FAFC]">
-                    RustyDB 1.0.0 — First Production Release
+                    {release.name}
                   </h3>
                   <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#94A3B8]">
                     Ships MySQL session autocommit with isolated text &amp; prepared writes, atomic schema migrations,
@@ -299,15 +302,35 @@ export function DocsSection() {
                     CI workflows.
                   </p>
                 </div>
-                <a
-                  href={PROJECT_LINKS.releaseV1}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg bg-[#E85D2A] px-4 py-2.5 font-mono text-xs font-medium text-white transition-colors hover:bg-[#FF7340]"
-                >
-                  <span>Release Notes</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+                <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
+                  <a
+                    href={release.downloadUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#E85D2A] px-4 py-2.5 font-mono text-xs font-medium text-white transition-colors hover:bg-[#FF7340]"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Download {release.version}</span>
+                  </a>
+                  <a
+                    href={release.releaseUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#323846] bg-[#111318] px-4 py-2.5 font-mono text-xs font-medium text-[#F1F5F9] transition-colors hover:border-[#E85D2A]/50 hover:text-[#FF7340]"
+                  >
+                    <span>Release Notes</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={release.releasesUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1 px-2 py-2 font-mono text-xs text-[#94A3B8] transition-colors hover:text-[#F1F5F9]"
+                  >
+                    <span>All Releases</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             </div>
 

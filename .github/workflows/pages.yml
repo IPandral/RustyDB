@@ -6,6 +6,8 @@ on:
     paths:
       - "website/**"
       - ".github/workflows/pages.yml"
+  release:
+    types: [published, edited, released]
   workflow_dispatch:
 
 permissions:
@@ -34,6 +36,42 @@ jobs:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: website/package-lock.json
+
+      - name: Resolve latest GitHub release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if release_json=$(gh api "repos/${REPO}/releases/latest" 2>/dev/null); then
+            node -e '
+              const fs = require("node:fs");
+              const rel = JSON.parse(process.argv[1]);
+              const clean = (v) => String(v || "").replace(/[\r\n]+/g, " ").trim();
+              const tag = clean(rel.tag_name);
+              const name = clean(rel.name);
+              const htmlUrl = clean(rel.html_url);
+              const publishedAt = rel.published_at ? new Date(rel.published_at) : null;
+              const formattedDate =
+                publishedAt && !Number.isNaN(publishedAt.getTime())
+                  ? new Intl.DateTimeFormat("en-US", {
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric",
+                      timeZone: "UTC",
+                    }).format(publishedAt)
+                  : "";
+              const lines = [];
+              if (tag) lines.push(`VITE_RELEASE_VERSION=${tag}`);
+              if (name) lines.push(`VITE_RELEASE_NAME=${name}`);
+              if (formattedDate) lines.push(`VITE_RELEASE_DATE=${formattedDate}`);
+              if (htmlUrl) lines.push(`VITE_RELEASE_URL=${htmlUrl}`);
+              lines.push(`VITE_DOWNLOAD_URL=https://github.com/${process.env.REPO}/releases/latest`);
+              fs.appendFileSync(process.env.GITHUB_ENV, lines.join("\n") + "\n");
+              console.log("Resolved release metadata:", lines.join(" | "));
+            ' "$release_json"
+          else
+            echo "No published GitHub release found; using built-in defaults."
+          fi
 
       - name: Install dependencies
         run: npm ci

@@ -1,5 +1,8 @@
 export const PROJECT_LINKS = {
   repo: 'https://github.com/IPandral/RustyDB',
+  releases: 'https://github.com/IPandral/RustyDB/releases',
+  downloadLatest: 'https://github.com/IPandral/RustyDB/releases/latest',
+  latestReleaseApi: 'https://api.github.com/repos/IPandral/RustyDB/releases/latest',
   releaseV1: 'https://github.com/IPandral/RustyDB/releases/tag/v1.0.0',
   issues: 'https://github.com/IPandral/RustyDB/issues',
   security: 'https://github.com/IPandral/RustyDB/security/advisories/new',

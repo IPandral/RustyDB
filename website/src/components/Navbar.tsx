@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Github, Menu, X, ArrowUpRight } from 'lucide-react';
+import { Download, Github, Menu, X, ArrowUpRight } from 'lucide-react';
 import { RustyDBLogo } from './Logo';
 import { PROJECT_LINKS } from '../data/rustydb';
+import { useLatestRelease } from '../context/ReleaseContext';
 
 interface NavLink {
   label: string;
@@ -22,6 +23,7 @@ const focusRing =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85D2A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0B0E]';
 
 export function Navbar() {
+  const release = useLatestRelease();
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string>('');
   const [scrolled, setScrolled] = useState(false);
@@ -85,14 +87,14 @@ export function Navbar() {
             <RustyDBLogo size={30} showWordmark title="" />
           </a>
           <a
-            href={PROJECT_LINKS.releaseV1}
+            href={release.releaseUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={`hidden items-center gap-1.5 rounded-full border border-[#E85D2A]/35 bg-[#E85D2A]/10 px-2 py-0.5 font-mono text-[11px] font-medium text-[#FF7340] transition-colors hover:border-[#E85D2A]/60 hover:bg-[#E85D2A]/15 sm:inline-flex ${focusRing}`}
-            aria-label={`${PROJECT_LINKS.releaseVersion} release notes on GitHub`}
+            aria-label={`${release.version} release notes on GitHub`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" aria-hidden="true" />
-            {PROJECT_LINKS.releaseVersion}
+            {release.version}
           </a>
         </div>
 
@@ -120,6 +122,15 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <a
+            href={release.downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`hidden items-center gap-1.5 rounded-md bg-[#E85D2A] px-3 py-1.5 text-sm font-semibold text-[#0A0B0E] transition-colors hover:bg-[#FF7340] md:inline-flex ${focusRing}`}
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Download</span>
+          </a>
           <a
             href={PROJECT_LINKS.repo}
             target="_blank"
@@ -168,21 +179,30 @@ export function Navbar() {
           </ul>
           <div className="mt-6 grid gap-3">
             <a
-              href={PROJECT_LINKS.repo}
+              href={release.downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`inline-flex items-center justify-center gap-2 rounded-md bg-[#E85D2A] px-4 py-3 text-sm font-semibold text-[#0A0B0E] transition-colors hover:bg-[#FF7340] ${focusRing}`}
             >
-              <Github className="h-4 w-4" aria-hidden="true" />
-              Star on GitHub
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Download {release.version}
             </a>
             <a
-              href={PROJECT_LINKS.releaseV1}
+              href={release.releaseUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`inline-flex items-center justify-center gap-2 rounded-md border border-[#232732] px-4 py-3 font-mono text-xs text-[#94A3B8] transition-colors hover:border-[#323846] hover:text-[#F1F5F9] ${focusRing}`}
             >
-              {PROJECT_LINKS.releaseVersion} · {PROJECT_LINKS.releaseDate} · {PROJECT_LINKS.licenseName}
+              Release Notes · {release.version} · {release.publishedDate}
+            </a>
+            <a
+              href={PROJECT_LINKS.repo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center justify-center gap-2 rounded-md border border-[#232732] bg-[#111318] px-4 py-3 text-sm font-medium text-[#F1F5F9] transition-colors hover:border-[#323846] ${focusRing}`}
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+              View on GitHub
             </a>
           </div>
         </div>

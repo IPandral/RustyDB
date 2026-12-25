@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RustyDbSimulator, splitStatements } from './simulator';
 import { WIRE_BENCHMARKS, KV_BENCHMARKS, SQL_OPTIMIZATION_BENCHMARKS } from '../data/benchmarks';
 import { REST_ENDPOINTS, ENV_VARS, FEATURES, ARCHITECTURE_LAYERS } from '../data/rustydb';
+import { formatReleaseDate, parseGitHubRelease } from '../context/ReleaseContext';
 
 describe('RustyDbSimulator — Key-Value Mode', () => {
   it('supports SET, GET, DEL, MSET, MGET, KEYS, and INFO', () => {
@@ -161,5 +162,30 @@ describe('Published RustyDB Datasets', () => {
     expect(ARCHITECTURE_LAYERS).toHaveLength(6);
     expect(REST_ENDPOINTS).toHaveLength(14);
     expect(ENV_VARS).toHaveLength(13);
+  });
+
+  it('parses GitHub release API responses and rejects untrusted URLs', () => {
+    const parsed = parseGitHubRelease({
+      tag_name: 'v1.2.0',
+      name: 'RustyDB 1.2.0',
+      published_at: '2027-01-15T12:00:00Z',
+      html_url: 'https://github.com/IPandral/RustyDB/releases/tag/v1.2.0',
+    });
+    expect(parsed).not.toBeNull();
+    expect(parsed?.version).toBe('v1.2.0');
+    expect(parsed?.name).toBe('RustyDB 1.2.0');
+    expect(parsed?.publishedDate).toBe('January 15, 2027');
+    expect(parsed?.releaseUrl).toBe('https://github.com/IPandral/RustyDB/releases/tag/v1.2.0');
+    expect(parsed?.downloadUrl).toBe('https://github.com/IPandral/RustyDB/releases/latest');
+    expect(parsed?.releasesUrl).toBe('https://github.com/IPandral/RustyDB/releases');
+
+    expect(
+      parseGitHubRelease({
+        tag_name: 'v9.9.9',
+        html_url: 'https://evil.example/releases/tag/v9.9.9',
+      }),
+    ).toBeNull();
+
+    expect(formatReleaseDate('invalid-date', 'Fallback Date')).toBe('Fallback Date');
   });
 });

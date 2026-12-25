@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowRight, Check, Copy, Github, SquareTerminal } from 'lucide-react';
+import { ArrowRight, Check, Copy, Download, Github, SquareTerminal } from 'lucide-react';
 import { PROJECT_LINKS } from '../data/rustydb';
 import { KV_BENCHMARKS, SQL_OPTIMIZATION_BENCHMARKS, WIRE_BENCHMARKS } from '../data/benchmarks';
+import { useLatestRelease } from '../context/ReleaseContext';
 
 type LineKind = 'cmd' | 'cont' | 'out' | 'ok' | 'comment' | 'muted' | 'json';
 
@@ -281,6 +282,11 @@ function InterfaceTerminal() {
 }
 
 export function HeroSection() {
+  const release = useLatestRelease();
+  const telemetry = TELEMETRY.map((item) =>
+    item.label === 'Unit & Wire Tests' ? { ...item, detail: `passing · ${release.version}` } : item,
+  );
+
   return (
     <section id="top" aria-labelledby="hero-heading" className="relative isolate overflow-hidden border-b border-[#232732]">
       <div aria-hidden="true" className="bg-blueprint-grid absolute inset-0 -z-20 [mask-image:linear-gradient(to_bottom,black_40%,transparent_100%)]" />
@@ -290,7 +296,7 @@ export function HeroSection() {
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div>
             <a
-              href={PROJECT_LINKS.releaseV1}
+              href={release.releaseUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`group inline-flex items-center gap-2 rounded-full border border-[#232732] bg-[#111318]/80 py-1 pr-3 pl-1 text-xs text-[#94A3B8] transition-colors hover:border-[#323846] hover:text-[#F1F5F9] ${focusRing}`}
@@ -299,7 +305,7 @@ export function HeroSection() {
                 New
               </span>
               <span className="font-mono">
-                {PROJECT_LINKS.releaseVersion} Released · {PROJECT_LINKS.licenseName} · {PROJECT_LINKS.rustEdition}
+                {release.version} Released · {PROJECT_LINKS.licenseName} · {PROJECT_LINKS.rustEdition}
               </span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
@@ -322,11 +328,13 @@ export function HeroSection() {
 
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <a
-                href="#quickstart"
+                href={release.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className={`inline-flex items-center gap-2 rounded-md bg-[#E85D2A] px-5 py-2.5 text-sm font-semibold text-[#0A0B0E] transition-colors hover:bg-[#FF7340] ${focusRing}`}
               >
-                Quick Start
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download {release.version}
               </a>
               <a
                 href="#playground"
@@ -334,6 +342,15 @@ export function HeroSection() {
               >
                 <SquareTerminal className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
                 Try Live REPL
+              </a>
+              <a
+                href={release.releasesUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-2 rounded-md border border-[#232732] bg-[#0D0F14] px-4 py-2.5 text-sm font-medium text-[#CBD5E1] transition-colors hover:border-[#323846] hover:text-[#F1F5F9] ${focusRing}`}
+              >
+                Releases
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
               <a
                 href={PROJECT_LINKS.repo}
@@ -367,7 +384,7 @@ export function HeroSection() {
 
         {/* Telemetry strip */}
         <dl className="mt-16 grid grid-cols-2 overflow-hidden rounded-xl border border-[#232732] bg-[#232732] gap-px lg:grid-cols-4">
-          {TELEMETRY.map((m) => (
+          {telemetry.map((m) => (
             <div key={m.label} className={`relative flex flex-col bg-[#0D0F14] px-4 py-5 before:absolute before:top-0 before:left-4 before:h-px before:w-8 sm:px-6 sm:py-6 sm:before:left-6 ${m.accent}`}>
               <dt className="order-2 mt-1.5 text-sm font-medium text-[#CBD5E1]">{m.label}</dt>
               <dd className="order-1 font-display text-2xl font-semibold tracking-tight text-[#F8FAFC] tabular-nums sm:text-3xl">{m.value}</dd>

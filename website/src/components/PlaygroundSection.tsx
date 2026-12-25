@@ -18,6 +18,7 @@ import {
   type SimulatorMode,
   type SimulatorState,
 } from '../engine/simulator';
+import { useLatestRelease } from '../context/ReleaseContext';
 
 interface PresetCommand {
   label: string;
@@ -100,6 +101,7 @@ interface TerminalEntry {
 }
 
 export function PlaygroundSection() {
+  const release = useLatestRelease();
   const simRef = useRef<RustyDbSimulator | null>(null);
   if (!simRef.current) {
     simRef.current = new RustyDbSimulator();
@@ -230,7 +232,14 @@ export function PlaygroundSection() {
     runCommands('sql', [`SELECT * FROM ${tableName} LIMIT 10;`]);
   };
 
-  const presets = mode === 'sql' ? SQL_PRESETS : KV_PRESETS;
+  const presets =
+    mode === 'sql'
+      ? SQL_PRESETS
+      : KV_PRESETS.map((p) =>
+          p.label === 'SET & GET'
+            ? { ...p, commands: [`SET release:latest ${release.version}`, 'GET release:latest'] }
+            : p,
+        );
 
   return (
     <section id="playground" className="relative border-t border-[#232732] bg-[#0A0B0E] py-20 sm:py-24">
@@ -326,7 +335,7 @@ export function PlaygroundSection() {
                 </div>
                 <div className="flex items-center gap-2 font-mono text-xs text-[#94A3B8]">
                   <Terminal className="h-3.5 w-3.5 text-[#E85D2A]" aria-hidden="true" />
-                  <span>rustydb v1.0.0 — {mode === 'sql' ? '--sql' : '--kv'}</span>
+                  <span>rustydb {release.version} — {mode === 'sql' ? '--sql' : '--kv'}</span>
                 </div>
               </div>
 

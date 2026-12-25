@@ -1,40 +1,45 @@
 import { ExternalLink, ShieldAlert } from 'lucide-react';
 import { PROJECT_LINKS } from '../data/rustydb';
+import { useLatestRelease } from '../context/ReleaseContext';
 import { RustyDBLogo } from './Logo';
 
-const NAV_COLUMNS = [
-  {
-    title: 'Explore',
-    links: [
-      { label: 'Capabilities', href: '#features', external: false },
-      { label: 'Interactive REPL', href: '#playground', external: false },
-      { label: 'Architecture', href: '#architecture', external: false },
-      { label: 'Benchmarks', href: '#benchmarks', external: false },
-      { label: 'Quick Start', href: '#quickstart', external: false },
-      { label: 'Reference Docs', href: '#docs', external: false },
-    ],
-  },
-  {
-    title: 'Project',
-    links: [
-      { label: 'GitHub Repository', href: PROJECT_LINKS.repo, external: true },
-      { label: `Release ${PROJECT_LINKS.releaseVersion}`, href: PROJECT_LINKS.releaseV1, external: true },
-      { label: '22-Workload Benchmarks CSV', href: PROJECT_LINKS.benchmarksCsv, external: true },
-      { label: 'Docker CI Workflow', href: PROJECT_LINKS.dockerWorkflow, external: true },
-      { label: 'Issue Tracker', href: PROJECT_LINKS.issues, external: true },
-    ],
-  },
-  {
-    title: 'Trust & Legal',
-    links: [
-      { label: 'Apache-2.0 License', href: PROJECT_LINKS.license, external: true },
-      { label: 'Private Security Advisory', href: PROJECT_LINKS.security, external: true },
-      { label: 'Full README', href: PROJECT_LINKS.readme, external: true },
-    ],
-  },
-] as const;
-
 export function Footer() {
+  const release = useLatestRelease();
+
+  const navColumns = [
+    {
+      title: 'Explore',
+      links: [
+        { label: 'Capabilities', href: '#features', external: false },
+        { label: 'Interactive REPL', href: '#playground', external: false },
+        { label: 'Architecture', href: '#architecture', external: false },
+        { label: 'Benchmarks', href: '#benchmarks', external: false },
+        { label: 'Quick Start', href: '#quickstart', external: false },
+        { label: 'Reference Docs', href: '#docs', external: false },
+      ],
+    },
+    {
+      title: 'Project',
+      links: [
+        { label: `Download Latest (${release.version})`, href: release.downloadUrl, external: true },
+        { label: `Release Notes (${release.version})`, href: release.releaseUrl, external: true },
+        { label: 'All GitHub Releases', href: release.releasesUrl, external: true },
+        { label: 'GitHub Repository', href: PROJECT_LINKS.repo, external: true },
+        { label: '22-Workload Benchmarks CSV', href: PROJECT_LINKS.benchmarksCsv, external: true },
+        { label: 'Docker CI Workflow', href: PROJECT_LINKS.dockerWorkflow, external: true },
+      ],
+    },
+    {
+      title: 'Trust & Legal',
+      links: [
+        { label: 'Apache-2.0 License', href: PROJECT_LINKS.license, external: true },
+        { label: 'Private Security Advisory', href: PROJECT_LINKS.security, external: true },
+        { label: 'Issue Tracker', href: PROJECT_LINKS.issues, external: true },
+        { label: 'Full README', href: PROJECT_LINKS.readme, external: true },
+      ],
+    },
+  ] as const;
+
   return (
     <footer className="border-t border-[#232732] bg-[#07080B]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -65,7 +70,7 @@ export function Footer() {
           </div>
 
           {/* Link columns */}
-          {NAV_COLUMNS.map((col) => (
+          {navColumns.map((col) => (
             <div key={col.title}>
               <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">
                 {col.title}
@@ -104,7 +109,7 @@ export function Footer() {
             .
           </p>
           <p className="font-mono text-[11px]">
-            {PROJECT_LINKS.rustEdition} · {PROJECT_LINKS.releaseVersion} · MySQL Wire :3307 · HTTPS REST :8080
+            {PROJECT_LINKS.rustEdition} · {release.version} · MySQL Wire :3307 · HTTPS REST :8080
           </p>
         </div>
       </div>
