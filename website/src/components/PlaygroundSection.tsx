@@ -106,7 +106,8 @@ export function PlaygroundSection() {
   }
 
   const nextIdRef = useRef(1);
-  const terminalEndRef = useRef<HTMLDivElement | null>(null);
+  const terminalScrollRef = useRef<HTMLDivElement | null>(null);
+  const didMountRef = useRef(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const [mode, setMode] = useState<SimulatorMode>('sql');
@@ -122,7 +123,14 @@ export function PlaygroundSection() {
   });
 
   useEffect(() => {
-    terminalEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    const el = terminalScrollRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    }
   }, [entries]);
 
   const runCommands = (targetMode: SimulatorMode, rawCommands: string[]) => {
@@ -185,7 +193,7 @@ export function PlaygroundSection() {
 
   const handleModeSwitch = (nextMode: SimulatorMode) => {
     setMode(nextMode);
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   const handleReset = () => {
@@ -209,12 +217,12 @@ export function PlaygroundSection() {
 
   const handleClear = () => {
     setEntries([]);
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   const handlePreset = (preset: PresetCommand) => {
     runCommands(mode, preset.commands);
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   const handleInspectTable = (tableName: string) => {
@@ -352,6 +360,7 @@ export function PlaygroundSection() {
 
             {/* Output Stream */}
             <div
+              ref={terminalScrollRef}
               className="h-[380px] overflow-y-auto bg-[#0D0F14] p-4 font-mono text-xs leading-relaxed sm:h-[430px] sm:p-5 sm:text-[13px]"
               aria-live="polite"
             >
@@ -405,7 +414,6 @@ export function PlaygroundSection() {
                   ))}
                 </div>
               )}
-              <div ref={terminalEndRef} />
             </div>
 
             {/* Interactive Input Form */}
